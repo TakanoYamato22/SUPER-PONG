@@ -817,6 +817,7 @@ GameObject:
   m_Component:
   - component: {fileID: 417150623}
   - component: {fileID: 417150622}
+  - component: {fileID: 417150624}
   m_Layer: 0
   m_Name: Game Manager
   m_TagString: Untagged
@@ -839,6 +840,37 @@ MonoBehaviour:
   ball: {fileID: 977986352}
   playerPaddle: {fileID: 1535292066}
   computerPaddle: {fileID: 1362602729}
+--- !u!114 &417150624
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 417150621}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 465ed8368c234568ac3294f797dc6763, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  boss: {fileID: 1234189435}
+  player1Health: {fileID: 89005880}
+  opponentHealth: {fileID: 954571800}
+  gameplayToStop:
+  - {fileID: 1362602729}
+  - {fileID: 1362602735}
+  - {fileID: 1362602739}
+  - {fileID: 1362602743}
+  - {fileID: 1535292066}
+  - {fileID: 1535292076}
+  - {fileID: 1535292078}
+  - {fileID: 1773124219}
+  - {fileID: 1234189431}
+  - {fileID: 1234189432}
+  - {fileID: 1234189433}
+  - {fileID: 1833103305}
+  - {fileID: 2070693088}
+  clearDisplaySeconds: 1
+  gameOverDisplaySeconds: 1
 --- !u!4 &417150623
 Transform:
   m_ObjectHideFlags: 0
@@ -3281,6 +3313,7 @@ MonoBehaviour:
   playerNumber: 2
   itemDatabase: {fileID: 988009791}
   cooldownUI: {fileID: 0}
+  healthTarget: {fileID: 954571800}
 --- !u!114 &1362602741
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3591,7 +3624,6 @@ GameObject:
   - component: {fileID: 1535292071}
   - component: {fileID: 1535292074}
   - component: {fileID: 1535292076}
-  - component: {fileID: 1535292075}
   - component: {fileID: 1535292077}
 <<<<<<< HEAD
 =======
@@ -3827,20 +3859,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   playerNumber: 1
   characterDatabase: {fileID: 1015853768}
---- !u!114 &1535292075
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1535292063}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 878933682c28fe14bb606bfbe225e64b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  playerNumber: 1
-  characterDatabase: {fileID: 1015853768}
 --- !u!114 &1535292076
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3856,6 +3874,7 @@ MonoBehaviour:
   playerNumber: 1
   itemDatabase: {fileID: 988009791}
   cooldownUI: {fileID: 0}
+  healthTarget: {fileID: 89005880}
 --- !u!114 &1535292077
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -1,30 +1,46 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 public class BackButton : MonoBehaviour
 {
+    [SerializeField] private Button button;
+
+    private void Start()
+    {
+        EventSystem events = EventSystem.current;
+        if (events != null && events.currentSelectedGameObject == null)
+            events.SetSelectedGameObject(events.firstSelectedGameObject);
+    }
+
+    private void Update()
+    {
+        if (button != null && button.isActiveAndEnabled && button.IsInteractable() && Input.GetButtonDown("Cancel"))
+            button.onClick.Invoke();
+    }
+
     public void BackToTitle()
     {
-        SceneManager.LoadScene("TitleScene");
+        SceneTransition.TryLoad("Assets/Scenes/TitleScene.unity", this);
     }
 
     public void BackToModeSelect()
     {
-        SceneManager.LoadScene("ModeSelectScene");
+        SceneTransition.TryLoad("Assets/Scenes/ModeSelectScene.unity", this);
     }
 
     public void BackToStageSelect()
     {
-        SceneManager.LoadScene("StageSelectScene");
+        SceneTransition.TryLoad("Assets/Scenes/StageSelectScene.unity", this);
     }
 
     public void BackToCharacterSelect()
     {
-        SceneManager.LoadScene("CharacterSelectScene");
+        SceneTransition.TryLoad("Assets/Scenes/CharacterSelectScene.unity", this);
     }
 
     public void BackToItemSelect()
     {
-        SceneManager.LoadScene("ItemSelectScene");
+        SceneTransition.TryLoad("Assets/Scenes/ItemSelectScene.unity", this);
     }
 }

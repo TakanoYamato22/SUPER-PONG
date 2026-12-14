@@ -13,6 +13,11 @@ public class ItemDatabase : MonoBehaviour
         }
     }
 
+    internal bool Contains(ItemData item)
+    {
+        return item != null && items != null && System.Array.IndexOf(items, item) >= 0;
+    }
+
     public ItemData GetItem(int index)
     {
         if (items == null || items.Length == 0)

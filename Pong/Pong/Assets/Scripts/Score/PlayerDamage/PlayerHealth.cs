@@ -21,6 +21,7 @@ public class PlayerHealth : MonoBehaviour
     private bool isDead;
     private bool hasShield;
     private bool damageDisabled;
+    private MatchEndController matchEndController;
 
     // 元のHPバーの色を保存
     private Color normalHealthColor;
@@ -222,7 +223,7 @@ public class PlayerHealth : MonoBehaviour
             "：時間切れによる強制敗北！"
         );
 
-        GameOver();
+        GameOver(MatchEndReason.SpecialDefeat);
     }
 
     // ========================================
@@ -255,12 +256,20 @@ public class PlayerHealth : MonoBehaviour
     // ゲームオーバー
     // ========================================
 
-    private void GameOver()
+    internal void SetMatchEndController(MatchEndController controller)
+    {
+        matchEndController = controller;
+    }
+
+    private void GameOver(MatchEndReason reason = MatchEndReason.PlayerHpDepleted)
     {
         if (isDead)
             return;
 
         isDead = true;
+
+        if (matchEndController != null && !matchEndController.TryFinishFromPlayerHealth(this, reason))
+            return;
 
         if (gameOverText != null)
         {

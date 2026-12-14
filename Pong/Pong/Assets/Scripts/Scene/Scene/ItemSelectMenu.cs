@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
@@ -26,166 +26,197 @@ public class ItemSelectMenu : MonoBehaviour
     [Header("Start Manager")]
     [SerializeField] private GameStartManager gameStartManager;
 
-    private int p1Index = 0;
-    private int p2Index = 0;
+    [SerializeField] private TMP_Text mouseTargetText;
+
+    private int p1Index;
+    private int p2Index;
+    private int mousePlayer = 1;
+
+    private ItemData[] Options => (items) ?? System.Array.Empty<ItemData>();
 
     private void Start()
     {
         GameSettings.ResetItemSelections();
-
-        if (!GameSettings.NeedPlayer2Selection())
-        {
-            p2PanelObject.SetActive(false);
-            GameSettings.player2Ready = true;
-        }
-        else
-        {
-            p2PanelObject.SetActive(true);
-            GameSettings.player2Ready = false;
-        }
+        p1Index = NextIndex(-1, 1);
+        p2Index = p1Index;
+        bool needsPlayer2 = GameSettings.NeedPlayer2Selection();
+        GameSettings.player2Ready = !needsPlayer2;
+        if (p2PanelObject != null)
+            p2PanelObject.SetActive(needsPlayer2);
 
         ApplyItem(1);
-        ApplyItem(2);
+        if (needsPlayer2)
+            ApplyItem(2);
 
+        if (p1Index < 0)
+            Debug.LogError("No item choices are configured.", this);
+
+        UpdateMouseTarget();
         UpdateReadyUI();
         UpdateListUI();
     }
 
     private void Update()
     {
-        HandlePlayer1Input();
-
-        if (GameSettings.NeedPlayer2Selection())
-            HandlePlayer2Input();
-    }
-
-    private void HandlePlayer1Input()
-    {
-        if (GameSettings.player1Ready)
-        {
-            if (Input.GetKeyDown(InputConfig.p1Ready))
-                ToggleP1Ready();
-
+        if (SceneTransition.IsLoading)
             return;
+
+        if (!GameSettings.player1Ready)
+        {
+            if (Input.GetKeyDown(InputConfig.p1SelectLeft))
+                ChangeP1(-1);
+            if (Input.GetKeyDown(InputConfig.p1SelectRight))
+                ChangeP1(1);
         }
-
-        if (Input.GetKeyDown(InputConfig.p1SelectLeft))
-            ChangeP1(-1);
-
-        if (Input.GetKeyDown(InputConfig.p1SelectRight))
-            ChangeP1(1);
-
         if (Input.GetKeyDown(InputConfig.p1Ready))
             ToggleP1Ready();
-    }
 
-    private void HandlePlayer2Input()
-    {
-        if (GameSettings.player2Ready)
-        {
-            if (Input.GetKeyDown(InputConfig.p2Ready))
-                ToggleP2Ready();
-
+        if (!GameSettings.NeedPlayer2Selection() || SceneTransition.IsLoading)
             return;
+
+        if (!GameSettings.player2Ready)
+        {
+            if (Input.GetKeyDown(InputConfig.p2SelectLeft))
+                ChangeP2(-1);
+            if (Input.GetKeyDown(InputConfig.p2SelectRight))
+                ChangeP2(1);
         }
-
-        if (Input.GetKeyDown(InputConfig.p2SelectLeft))
-            ChangeP2(-1);
-
-        if (Input.GetKeyDown(InputConfig.p2SelectRight))
-            ChangeP2(1);
-
         if (Input.GetKeyDown(InputConfig.p2Ready))
             ToggleP2Ready();
     }
 
-    private void ChangeP1(int direction)
+    public void FocusPlayer1()
     {
-        p1Index = WrapIndex(p1Index + direction);
-        ApplyItem(1);
+        mousePlayer = 1;
+        UpdateMouseTarget();
     }
 
-    private void ChangeP2(int direction)
-    {
-        p2Index = WrapIndex(p2Index + direction);
-        ApplyItem(2);
-    }
-
-    private int WrapIndex(int index)
-    {
-        int count = items.Length;
-
-        if (index < 0)
-            return count - 1;
-
-        if (index >= count)
-            return 0;
-
-        return index;
-    }
-
-    private void ApplyItem(int player)
-    {
-        if (items.Length == 0)
-        {
-            Debug.LogError("ItemSelectMenuにアイテムが登録されていません");
-            return;
-        }
-
-        if (player == 1)
-        {
-            ItemData data = items[p1Index];
-
-            GameSettings.player1ItemIndex = p1Index;
-
-            p1Icon.sprite = data.icon;
-            p1Icon.enabled = true;
-            p1NameText.text = data.itemName;
-        }
-        else
-        {
-            if (!GameSettings.NeedPlayer2Selection())
-                return;
-
-            ItemData data = items[p2Index];
-
-            GameSettings.player2ItemIndex = p2Index;
-
-            p2Icon.sprite = data.icon;
-            p2Icon.enabled = true;
-            p2NameText.text = data.itemName;
-        }
-    }
-
-    private void ToggleP1Ready()
-    {
-        GameSettings.player1Ready = !GameSettings.player1Ready;
-
-        UpdateReadyUI();
-        CheckStart();
-    }
-
-    private void ToggleP2Ready()
+    public void FocusPlayer2()
     {
         if (!GameSettings.NeedPlayer2Selection())
             return;
 
-        GameSettings.player2Ready = !GameSettings.player2Ready;
+        mousePlayer = 2;
+        UpdateMouseTarget();
+    }
 
+    public void SelectItem(ItemData selection)
+    {
+        if (selection == null)
+            return;
+
+        SelectIndex(mousePlayer, System.Array.IndexOf(Options, selection));
+    }
+
+    private void ChangeP1(int direction)
+    {
+        SelectIndex(1, NextIndex(p1Index, direction));
+    }
+
+    private void ChangeP2(int direction)
+    {
+        SelectIndex(2, NextIndex(p2Index, direction));
+    }
+
+    private void SelectIndex(int player, int index)
+    {
+        if (SceneTransition.IsLoading || GetOption(index) == null)
+            return;
+
+        if (player == 1)
+        {
+            if (GameSettings.player1Ready)
+                return;
+            p1Index = index;
+        }
+        else
+        {
+            if (!GameSettings.NeedPlayer2Selection() || GameSettings.player2Ready)
+                return;
+            p2Index = index;
+        }
+
+        ApplyItem(player);
+    }
+
+    private ItemData GetOption(int index)
+    {
+        var options = Options;
+        return index >= 0 && index < options.Length ? options[index] : null;
+    }
+
+    private int NextIndex(int index, int direction)
+    {
+        var options = Options;
+        for (int i = 0; i < options.Length; i++)
+        {
+            index = (index + direction + options.Length) % options.Length;
+            if (options[index] != null)
+                return index;
+        }
+        return -1;
+    }
+
+    private void ApplyItem(int player)
+    {
+        int index = player == 1 ? p1Index : p2Index;
+        var data = GetOption(index);
+        GameSettings.SetItemSelection(player, index, data);
+
+        Image icon = player == 1 ? p1Icon : p2Icon;
+        TMP_Text nameText = player == 1 ? p1NameText : p2NameText;
+        if (icon != null)
+        {
+            icon.sprite = data != null ? data.icon : null;
+            icon.enabled = data != null;
+        }
+        if (nameText != null)
+            nameText.text = data != null ? data.itemName : "";
+    }
+
+    public void ToggleP1Ready()
+    {
+        if (SceneTransition.IsLoading || GetOption(p1Index) == null)
+            return;
+
+        GameSettings.player1Ready = !GameSettings.player1Ready;
         UpdateReadyUI();
         CheckStart();
     }
 
+    public void ToggleP2Ready()
+    {
+        if (SceneTransition.IsLoading || !GameSettings.NeedPlayer2Selection() || GetOption(p2Index) == null)
+            return;
+
+        GameSettings.player2Ready = !GameSettings.player2Ready;
+        UpdateReadyUI();
+        CheckStart();
+    }
+
+    private void UpdateMouseTarget()
+    {
+        if (mouseTargetText == null)
+            return;
+
+        mouseTargetText.gameObject.SetActive(GameSettings.NeedPlayer2Selection());
+        mouseTargetText.text = $"Selecting for P{mousePlayer}  |  Click a player panel to switch";
+    }
+
     private void UpdateReadyUI()
     {
-        p1ReadyText.text = GameSettings.player1Ready ? "READY ✓" : "NOT READY";
-        p1Panel.color = GameSettings.player1Ready ? new Color(0.4f, 1f, 0.4f) : new Color(0.5f, 0.8f, 1f);
+        if (p1ReadyText != null)
+            p1ReadyText.text = GameSettings.player1Ready ? "READY" : "NOT READY";
+        if (p1Panel != null)
+            p1Panel.color = GameSettings.player1Ready ? new Color(0.4f, 1f, 0.4f) : new Color(0.5f, 0.8f, 1f);
 
-        if (GameSettings.NeedPlayer2Selection())
-        {
-            p2ReadyText.text = GameSettings.player2Ready ? "READY ✓" : "NOT READY";
+        if (!GameSettings.NeedPlayer2Selection())
+            return;
+
+        if (p2ReadyText != null)
+            p2ReadyText.text = GameSettings.player2Ready ? "READY" : "NOT READY";
+        if (p2Panel != null)
             p2Panel.color = GameSettings.player2Ready ? new Color(0.4f, 1f, 0.4f) : new Color(1f, 0.5f, 0.5f);
-        }
     }
 
     private void UpdateListUI()
@@ -193,21 +224,18 @@ public class ItemSelectMenu : MonoBehaviour
         if (listText == null)
             return;
 
-        string text = "";
-
-        for (int i = 0; i < items.Length; i++)
+        var text = new System.Text.StringBuilder();
+        foreach (var option in Options)
         {
-            text += items[i].itemName + "\n";
+            if (option != null)
+                text.AppendLine(option.itemName);
         }
-
-        listText.text = text;
+        listText.text = text.ToString();
     }
 
     private void CheckStart()
     {
-        if (GameSettings.player1Ready && GameSettings.player2Ready)
-        {
+        if (GameSettings.player1Ready && GameSettings.player2Ready && gameStartManager != null)
             gameStartManager.StartGame();
-        }
     }
 }

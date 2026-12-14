@@ -1,22 +1,28 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class ModeSelectMenu : MonoBehaviour
 {
     public void SelectVS()
     {
-        GameSettings.gameMode = GameMode.VS;
-        SceneManager.LoadScene("StageSelectScene");
+        SelectMode(GameMode.VS);
     }
 
     public void SelectBoss()
     {
-        GameSettings.gameMode = GameMode.BOSS;
-        SceneManager.LoadScene("StageSelectScene");
+        SelectMode(GameMode.BOSS);
+    }
+
+    private void SelectMode(GameMode mode)
+    {
+        if (!SceneTransition.TryLoad("Assets/Scenes/StageSelectScene.unity", this))
+            return;
+
+        GameSettings.gameMode = mode;
+        GameSettings.ClearStageSelection();
     }
 
     public void BackToTitle()
     {
-        SceneManager.LoadScene("TitleScene");
+        SceneTransition.TryLoad("Assets/Scenes/TitleScene.unity", this);
     }
 }

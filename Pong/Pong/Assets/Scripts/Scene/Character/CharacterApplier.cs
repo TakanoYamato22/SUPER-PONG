@@ -30,6 +30,8 @@ public class CharacterApplier : MonoBehaviour
         ApplyCharacter();
     }
 
+    [SerializeField] private bool appearanceOnly;
+
     private void ApplyCharacter()
     {
         if (characterDatabase == null)
@@ -44,8 +46,11 @@ public class CharacterApplier : MonoBehaviour
 
         int characterIndex = GetCharacterIndex();
 
-        CharacterData data =
-            characterDatabase.GetCharacter(characterIndex);
+        CharacterData selection = playerNumber == 2 && !GameSettings.NeedPlayer2Selection()
+            ? null : GameSettings.GetCharacterSelection(playerNumber);
+        CharacterData data = selection != null
+            ? System.Array.Find(characterDatabase.characters ?? System.Array.Empty<CharacterData>(), entry => entry == selection)
+            : characterDatabase.GetCharacter(characterIndex);
 
         if (data == null)
         {
@@ -54,6 +59,12 @@ public class CharacterApplier : MonoBehaviour
                 " ��CharacterData���擾�ł��܂���ł���"
             );
 
+            return;
+        }
+
+        if (appearanceOnly)
+        {
+            ApplyColor(data);
             return;
         }
 

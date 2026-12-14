@@ -1,17 +1,37 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
+using UnityEngine.EventSystems;
 
 public class TitleMenu : MonoBehaviour
 {
+    private void Start()
+    {
+        EventSystem events = EventSystem.current;
+        if (events != null && events.currentSelectedGameObject == null)
+            events.SetSelectedGameObject(events.firstSelectedGameObject);
+    }
+
     public void Select1P()
     {
-        GameSettings.playerCount = 1;
-        SceneManager.LoadScene("ModeSelectScene");
+        SelectPlayers(1);
     }
 
     public void Select2P()
     {
-        GameSettings.playerCount = 2;
-        SceneManager.LoadScene("ModeSelectScene");
+        SelectPlayers(2);
+    }
+
+    private void SelectPlayers(int count)
+    {
+        if (!SceneTransition.TryLoad("Assets/Scenes/ModeSelectScene.unity", this))
+            return;
+
+        GameSettings.ResetSession();
+        GameSettings.playerCount = count;
+    }
+
+    public void QuitGame()
+    {
+        if (!SceneTransition.IsLoading)
+            Application.Quit();
     }
 }

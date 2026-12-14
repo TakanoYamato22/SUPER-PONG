@@ -29,5 +29,23 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Factory.unity
     guid: cc0591f314bd9144da4d7d155be4bfb1
+  - enabled: 1
+    path: Assets/Scenes/Main.unity
+    guid: be24c1ef5cc9692489a78f895d0c6989
+  - enabled: 1
+    path: Assets/Scenes/Forest.unity
+    guid: 9f648ae07eb9def4e95ec2d0c5e5be13
+  - enabled: 1
+    path: Assets/Scenes/Atlantis.unity
+    guid: 804495f7eecea7344a5875720ed62879
+  - enabled: 1
+    path: Assets/Scenes/Space.unity
+    guid: 6daa5083f015f404d8b290ed817e718d
+  - enabled: 1
+    path: Assets/Scenes/Volceno.unity
+    guid: 250dc9d14aca14f459a30b5acae9875a
+  - enabled: 1
+    path: Assets/Scenes/Circus.unity
+    guid: d3e43470566a0c34482fb4a2292f48b4
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

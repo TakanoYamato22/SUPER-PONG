@@ -9,7 +9,7 @@ public class CharacterDatabase : MonoBehaviour
     // 指定番号のキャラを取得
     public CharacterData GetCharacter(int index)
     {
-        if (index < 0 || index >= characters.Length)
+        if (characters == null || index < 0 || index >= characters.Length)
         {
             Debug.LogError("キャラクター番号が範囲外です");
             return null;

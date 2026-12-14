@@ -1,51 +1,51 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class GameStartManager : MonoBehaviour
 {
-    [Header("VS—pƒXƒe[ƒWScene")]
-    [SerializeField] private string[] vsStageScenes;
-
-    [Header("Boss—pƒXƒe[ƒWScene")]
-    [SerializeField] private string[] bossStageScenes;
+    private bool isLoading;
 
     public void StartGame()
     {
-        string sceneName = GetSelectedSceneName();
-
-        if (string.IsNullOrEmpty(sceneName))
-        {
-            Debug.LogError("“Ç‚İ‚ŞScene–¼‚ª‹ó‚Å‚·");
-            return;
-        }
-
-        SceneManager.LoadScene(sceneName);
+        TryStartGame();
     }
 
-    private string GetSelectedSceneName()
+    public bool TryStartGame()
     {
-        if (GameSettings.gameMode == GameMode.BOSS)
+        if (isLoading)
+            return false;
+
+        StageData stage = GameSettings.SelectedStage;
+        if (stage == null)
         {
-            return GetSceneFromArray(bossStageScenes);
+            Debug.LogError("ã‚¹ãƒ†ãƒ¼ã‚¸ãŒé¸æŠã•ã‚Œã¦ã„ã¾ã›ã‚“ã€‚", this);
+            return false;
         }
 
-        return GetSceneFromArray(vsStageScenes);
-    }
-
-    private string GetSceneFromArray(string[] scenes)
-    {
-        if (scenes == null || scenes.Length == 0)
+        if (stage.GameMode != GameSettings.gameMode)
         {
-            Debug.LogError("ƒXƒe[ƒWScene‚ª“o˜^‚³‚ê‚Ä‚¢‚Ü‚¹‚ñ");
-            return "";
+            Debug.LogError($"ã‚¹ãƒ†ãƒ¼ã‚¸ã€Œ{stage.DisplayName}ã€ã¯ç¾åœ¨ã®ãƒ¢ãƒ¼ãƒ‰ï¼ˆ{GameSettings.gameMode}ï¼‰ã«å¯¾å¿œã—ã¦ã„ã¾ã›ã‚“ã€‚", this);
+            return false;
         }
 
-        if (GameSettings.stageIndex < 0 || GameSettings.stageIndex >= scenes.Length)
+        if (!stage.IsPublished)
         {
-            Debug.LogWarning("stageIndex‚ª”ÍˆÍŠO‚Å‚·B0”Ô‚ÌƒXƒe[ƒW‚ğ“Ç‚İ‚İ‚Ü‚·");
-            return scenes[0];
+            Debug.LogError($"ã‚¹ãƒ†ãƒ¼ã‚¸ã€Œ{stage.DisplayName}ã€ã¯å…¬é–‹ã•ã‚Œã¦ã„ã¾ã›ã‚“ã€‚", this);
+            return false;
         }
 
-        return scenes[GameSettings.stageIndex];
+        string scenePath = stage.ScenePath;
+        if (string.IsNullOrWhiteSpace(scenePath))
+        {
+            Debug.LogError($"ã‚¹ãƒ†ãƒ¼ã‚¸ã€Œ{stage.DisplayName}ã€ã«ã‚·ãƒ¼ãƒ³ãŒè¨­å®šã•ã‚Œã¦ã„ã¾ã›ã‚“ã€‚", this);
+            return false;
+        }
+
+        if (!SceneTransition.TryLoad(scenePath, this))
+            return false;
+
+        isLoading = true;
+        GameSettings.ResetMatchState();
+        Time.timeScale = 1f;
+        return true;
     }
 }

@@ -9,6 +9,7 @@ public class ItemHolder : MonoBehaviour
     [SerializeField] private ItemDatabase itemDatabase;
 
     [SerializeField] private ItemCooldownUI cooldownUI;
+    [SerializeField] private PlayerHealth healthTarget;
 
     private ItemData currentItem;
 
@@ -118,8 +119,11 @@ public class ItemHolder : MonoBehaviour
             itemIndex
         );
 
-        currentItem =
-            itemDatabase.GetItem(itemIndex);
+        ItemData selection = GameSettings.GetItemSelection(playerNumber);
+        currentItem = selection == null ? itemDatabase.GetItem(itemIndex)
+            : itemDatabase.Contains(selection) ? selection : null;
+        if (selection != null && currentItem == null)
+            Debug.LogWarning($"{selection.name} is not registered in this stage's ItemDatabase.", this);
 
         if (currentItem == null)
         {
@@ -235,11 +239,9 @@ public class ItemHolder : MonoBehaviour
             return;
         }
 
-        bool effectActivated =
-            ItemEffectManager.Instance.ApplyEffect(
-                currentItem,
-                gameObject
-            );
+        bool targetsHealth = currentItem.itemType == ItemType.Heal || currentItem.itemType == ItemType.Barrier;
+        GameObject target = targetsHealth && healthTarget != null ? healthTarget.gameObject : gameObject;
+        bool effectActivated = ItemEffectManager.Instance.ApplyEffect(currentItem, target);
 
         if (!effectActivated)
         {
