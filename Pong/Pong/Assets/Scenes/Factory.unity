@@ -303,6 +303,7 @@ MonoBehaviour:
   maxHP: 150
   healthImage: {fileID: 2097897496}
   gameOverText: {fileID: 388210664}
+  invincibleHealthColor: {r: 0.3, g: 0.9, b: 1, a: 1}
 --- !u!1 &117185820
 GameObject:
   m_ObjectHideFlags: 0
@@ -978,15 +979,12 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-<<<<<<< HEAD
-=======
 --- !u!1 &525668156 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 6084005878469649354, guid: 18fc6e9b2aab8f84985007c57de395e2,
     type: 3}
   m_PrefabInstance: {fileID: 1855995529}
   m_PrefabAsset: {fileID: 0}
->>>>>>> sota2
 --- !u!1 &538210431
 GameObject:
   m_ObjectHideFlags: 0
@@ -1459,8 +1457,6 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
-<<<<<<< HEAD
-=======
 --- !u!1001 &894032972
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1544,7 +1540,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 71320cef9784a5445b533d647bcac5db, type: 3}
->>>>>>> sota2
 --- !u!1 &925195795
 GameObject:
   m_ObjectHideFlags: 0
@@ -1879,6 +1874,7 @@ MonoBehaviour:
   maxHP: 150
   healthImage: {fileID: 60469577}
   gameOverText: {fileID: 538210431}
+  invincibleHealthColor: {r: 0.3, g: 0.9, b: 1, a: 1}
 --- !u!114 &954571801
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3022,11 +3018,6 @@ GameObject:
   - component: {fileID: 1362602739}
   - component: {fileID: 1362602742}
   - component: {fileID: 1362602741}
-<<<<<<< HEAD
-=======
-  - component: {fileID: 1362602745}
-  - component: {fileID: 1362602744}
->>>>>>> sota2
   - component: {fileID: 1362602743}
   m_Layer: 0
   m_Name: Computer Paddle
@@ -3147,13 +3138,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   speed: 11
+  bossSpeedMultiplier: 1.5
   inertiaEnabled: 0
   acceleration: 18
   deceleration: 7
   turnAcceleration: 28
+  underwaterEnabled: 0
+  underwaterUpMultiplier: 0.6
+  underwaterSinkSpeed: 2
   smashPower: 2
   mainBall: {fileID: 977986352}
   gimmicBalls: []
+  targetFireBall: 1
   reactionSpeed: 0.4
   predictionStrength: 0.5
   mistakeChance: 0
@@ -3259,10 +3255,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   speed: 11
+  bossSpeedMultiplier: 1.5
   inertiaEnabled: 0
   acceleration: 18
   deceleration: 7
   turnAcceleration: 28
+  underwaterEnabled: 0
+  underwaterUpMultiplier: 0.6
+  underwaterSinkSpeed: 2
   smashPower: 5
   upKey: 273
   downKey: 274
@@ -3281,23 +3281,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   player2Paddle: {fileID: 1362602735}
-<<<<<<< HEAD
-  player2SmashController: {fileID: 0}
---- !u!114 &1362602738
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1362602725}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 96d05bb50171161458592e0266ddd325, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-=======
   player2SmashController: {fileID: 1362602743}
->>>>>>> sota2
 --- !u!114 &1362602739
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3356,58 +3340,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   smashKey: 276
-<<<<<<< HEAD
-  smashZone: {fileID: 0}
-  moveDistance: 0.5
-  moveSpeed: 12
-  smashDirection: -1
-  cooldownTime: 2
-=======
   smashZone: {fileID: 1859380444}
   moveDistance: 0.5
   moveSpeed: 10
   smashDirection: -1
   cooldownTime: 7
---- !u!114 &1362602744
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1362602725}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 510181352c4a01d4cb21a949096a556b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  smashBoost: 5
-  smashTrigger: {fileID: 0}
-  normalLayerName: Ball
-  smashLayerName: SmashBall
---- !u!114 &1362602745
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1362602725}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f2b2399eb776bf94e908930cf937f564, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  baseSpeed: 10
-  maxSpeed: 25
-  ignoreMaxSpeed: 0
-  hasPowerUp: 0
-  powerMultiplier: 1.5
-  smashBreakRadius: 0.35
-  droneLayer:
-    serializedVersion: 2
-    m_Bits: 0
-  hitEffect: {fileID: 0}
-  smashEffect: {fileID: 0}
->>>>>>> sota2
 --- !u!1 &1439415306
 GameObject:
   m_ObjectHideFlags: 0
@@ -3503,8 +3440,6 @@ MonoBehaviour:
   bounceStrength: 0.05
   hitEffect: {fileID: 0}
   smashEffect: {fileID: 0}
-<<<<<<< HEAD
-=======
 --- !u!1001 &1474936454
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3605,7 +3540,6 @@ ParticleSystem:
     type: 3}
   m_PrefabInstance: {fileID: 1474936454}
   m_PrefabAsset: {fileID: 0}
->>>>>>> sota2
 --- !u!1 &1535292063
 GameObject:
   m_ObjectHideFlags: 0
@@ -3625,11 +3559,6 @@ GameObject:
   - component: {fileID: 1535292074}
   - component: {fileID: 1535292076}
   - component: {fileID: 1535292077}
-<<<<<<< HEAD
-=======
-  - component: {fileID: 1535292080}
-  - component: {fileID: 1535292079}
->>>>>>> sota2
   - component: {fileID: 1535292078}
   m_Layer: 0
   m_Name: Player Paddle
@@ -3723,10 +3652,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   speed: 11
+  bossSpeedMultiplier: 1.5
   inertiaEnabled: 0
   acceleration: 18
   deceleration: 7
   turnAcceleration: 28
+  underwaterEnabled: 0
+  underwaterUpMultiplier: 0.6
+  underwaterSinkSpeed: 2
   smashPower: 2
   smashController: {fileID: 1535292078}
   limitY: 4.25
@@ -3903,57 +3836,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   smashKey: 100
-<<<<<<< HEAD
-  smashZone: {fileID: 0}
-  moveDistance: 0.5
-  moveSpeed: 12
-  smashDirection: 1
-  cooldownTime: 2
-=======
   smashZone: {fileID: 2110575263}
   moveDistance: 0.5
   moveSpeed: 10
   smashDirection: 1
   cooldownTime: 7
---- !u!114 &1535292079
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1535292063}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 510181352c4a01d4cb21a949096a556b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  smashBoost: 5
-  smashTrigger: {fileID: 0}
-  normalLayerName: Ball
-  smashLayerName: SmashBall
---- !u!114 &1535292080
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1535292063}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f2b2399eb776bf94e908930cf937f564, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  baseSpeed: 10
-  maxSpeed: 25
-  ignoreMaxSpeed: 0
-  hasPowerUp: 0
-  powerMultiplier: 1.5
-  smashBreakRadius: 0.35
-  droneLayer:
-    serializedVersion: 2
-    m_Bits: 0
-  hitEffect: {fileID: 0}
-  smashEffect: {fileID: 0}
 --- !u!1001 &1697355344
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4034,7 +3921,6 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 1697355344}
   m_PrefabAsset: {fileID: 0}
->>>>>>> sota2
 --- !u!1 &1773124216
 GameObject:
   m_ObjectHideFlags: 0
@@ -4956,15 +4842,12 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
-<<<<<<< HEAD
-=======
 --- !u!198 &2078685340 stripped
 ParticleSystem:
   m_CorrespondingSourceObject: {fileID: 4670280101674086901, guid: 1265becd284ee5e44b49712f3a23ee97,
     type: 3}
   m_PrefabInstance: {fileID: 1787222455}
   m_PrefabAsset: {fileID: 0}
->>>>>>> sota2
 --- !u!1 &2097897494
 GameObject:
   m_ObjectHideFlags: 0
