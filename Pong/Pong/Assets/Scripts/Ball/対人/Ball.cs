@@ -1,17 +1,15 @@
-﻿
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 
-//[RequireComponent(typeof(Rigidbody2D))]
-//[RequireComponent(typeof(BallSmashManager))]
+[RequireComponent(typeof(Rigidbody2D))]
 public class Ball : MonoBehaviour
 {
     private Rigidbody2D rb;
     private BallSmashManager smashManager;
 
-    // ==================================================
+    // ========================================
     // 速度
-    // ==================================================
+    // ========================================
 
     [Header("速度")]
     public float baseSpeed = 10f;
@@ -25,17 +23,31 @@ public class Ball : MonoBehaviour
 
     public bool ignoreMaxSpeed;
 
-    // ==================================================
+    // ========================================
+    // Paddle反射設定
+    // ========================================
+
+    [Header("Paddle反射設定")]
+
+    [Tooltip("パドル反射時の最大角度")]
+    [SerializeField, Range(0f, 75f)]
+    private float maxPaddleBounceAngle = 60f;
+
+    [Tooltip("ステージの中央X座標")]
+    [SerializeField]
+    private float arenaCenterX = 0f;
+
+    // ========================================
     // パワーアップ
-    // ==================================================
+    // ========================================
 
     [Header("パワーアップ")]
     public bool hasPowerUp;
     public float powerMultiplier = 1.5f;
 
-    // ==================================================
+    // ========================================
     // スマッシュ時のDrone破壊
-    // ==================================================
+    // ========================================
 
     [Header("スマッシュ時のDrone破壊")]
 
@@ -48,29 +60,40 @@ public class Ball : MonoBehaviour
     [SerializeField]
     private LayerMask droneLayer;
 
-    // ==================================================
+    // ========================================
     // エフェクト
-    // ==================================================
+    // ========================================
 
     [Header("エフェクト")]
     public ParticleSystem hitEffect;
     public ParticleSystem smashEffect;
 
-    // ==================================================
+    // ========================================
     // 初期化
-    // ==================================================
+    // ========================================
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
-        smashManager = GetComponent<BallSmashManager>();
+
+        smashManager =
+            GetComponent<BallSmashManager>();
 
         currentSpeed = baseSpeed;
+
+        rb.bodyType = RigidbodyType2D.Dynamic;
+        rb.gravityScale = 0f;
+
+        rb.collisionDetectionMode =
+            CollisionDetectionMode2D.Continuous;
+
+        rb.interpolation =
+            RigidbodyInterpolation2D.Interpolate;
     }
 
-    // ==================================================
-    // スマッシュ中のDrone検出
-    // ==================================================
+    // ========================================
+    // FixedUpdate
+    // ========================================
 
     private void FixedUpdate()
     {
@@ -87,17 +110,94 @@ public class Ball : MonoBehaviour
         BreakDronesOnSmashPath();
     }
 
+    // ========================================
+    // Paddleとの衝突
+    // ========================================
+
+    private void OnCollisionEnter2D(
+        Collision2D collision)
+    {
+        Paddle paddle =
+            collision.collider.GetComponentInParent<Paddle>();
+
+        if (paddle == null)
+        {
+            return;
+        }
+
+        ReflectFromPaddle(
+            paddle,
+            collision.collider
+        );
+    }
+
+    // ========================================
+    // Paddle専用反射処理
+    // ========================================
+
+    private void ReflectFromPaddle(
+        Paddle paddle,
+        Collider2D paddleCollider)
+    {
+        Bounds bounds = paddleCollider.bounds;
+
+        float halfHeight = Mathf.Max(
+            bounds.extents.y,
+            0.01f
+        );
+
+        // パドルの上下どこに当たったか
+        float hitPosition =
+            (rb.position.y - bounds.center.y) /
+            halfHeight;
+
+        hitPosition = Mathf.Clamp(
+            hitPosition,
+            -1f,
+            1f
+        );
+
+        // 左側なら右へ
+        // 右側なら左へ
+        float directionX =
+            paddle.transform.position.x < arenaCenterX
+                ? 1f
+                : -1f;
+
+        // 反射角度
+        float angle =
+            hitPosition *
+            maxPaddleBounceAngle *
+            Mathf.Deg2Rad;
+
+        Vector2 direction = new Vector2(
+            Mathf.Cos(angle) * directionX,
+            Mathf.Sin(angle)
+        );
+
+        // 現在のボール速度を維持
+        float bounceSpeed = Mathf.Max(
+            currentSpeed,
+            0.01f
+        );
+
+        rb.linearVelocity =
+            direction.normalized * bounceSpeed;
+    }
+
+    // ========================================
+    // スマッシュ中のDrone検出
+    // ========================================
+
     private void BreakDronesOnSmashPath()
     {
         Vector2 startPosition = rb.position;
 
-        // 次の物理フレームで進む予定の移動量
         Vector2 movement =
             rb.linearVelocity * Time.fixedDeltaTime;
 
         float distance = movement.magnitude;
 
-        // ボールの進行経路上にあるDroneを検出
         if (distance > 0.001f)
         {
             RaycastHit2D[] hits =
@@ -120,7 +220,6 @@ public class Ball : MonoBehaviour
             }
         }
 
-        // 現在位置ですでに重なっているDroneも検出
         Collider2D[] overlaps =
             Physics2D.OverlapCircleAll(
                 startPosition,
@@ -168,13 +267,15 @@ public class Ball : MonoBehaviour
         drone.BreakDrone();
     }
 
-    // ==================================================
+    // ========================================
     // ボールのリセット
-    // ==================================================
+    // ========================================
 
     public void ResetPosition()
     {
         rb.linearVelocity = Vector2.zero;
+        rb.angularVelocity = 0f;
+
         rb.position = Vector2.zero;
 
         if (smashManager != null)
@@ -197,10 +298,7 @@ public class Ball : MonoBehaviour
                 : 1f;
 
         float y =
-            Random.Range(
-                -0.6f,
-                0.6f
-            );
+            Random.Range(-0.6f, 0.6f);
 
         Vector2 direction =
             new Vector2(x, y).normalized;
@@ -211,9 +309,9 @@ public class Ball : MonoBehaviour
         currentSpeed = baseSpeed;
     }
 
-    // ==================================================
+    // ========================================
     // 速度操作
-    // ==================================================
+    // ========================================
 
     public void IncreaseSpeed(float amount)
     {
@@ -226,12 +324,11 @@ public class Ball : MonoBehaviour
         }
         else
         {
-            currentSpeed =
-                Mathf.Clamp(
-                    targetSpeed,
-                    baseSpeed,
-                    maxSpeed
-                );
+            currentSpeed = Mathf.Clamp(
+                targetSpeed,
+                baseSpeed,
+                maxSpeed
+            );
         }
 
         ApplyCurrentSpeed();
@@ -245,12 +342,11 @@ public class Ball : MonoBehaviour
         }
         else
         {
-            currentSpeed =
-                Mathf.Clamp(
-                    newSpeed,
-                    baseSpeed,
-                    maxSpeed
-                );
+            currentSpeed = Mathf.Clamp(
+                newSpeed,
+                baseSpeed,
+                maxSpeed
+            );
         }
 
         ApplyCurrentSpeed();
@@ -268,18 +364,17 @@ public class Ball : MonoBehaviour
             currentSpeed;
     }
 
-    // ==================================================
-    // 氷柱による減速（追加）
-    // ==================================================
+    // ========================================
+    // 氷柱による減速
+    // ========================================
 
     public void ReduceSpeedByIcicle()
     {
-        // 現在速度から5減らす（最低15）
         float newSpeed =
             Mathf.Max(15f, currentSpeed - 5f);
 
-        // 進行方向は変えずに速度だけ減らす
         currentSpeed = newSpeed;
+
         ApplyCurrentSpeed();
 
         Debug.Log(
@@ -287,23 +382,33 @@ public class Ball : MonoBehaviour
         );
     }
 
+    // ========================================
+    // 氷柱による反射
+    // ========================================
 
     public void ReflectByIcicle(Vector2 normal)
     {
-        Vector2 direction = rb.linearVelocity.normalized;
+        Vector2 direction =
+            rb.linearVelocity.normalized;
 
         if (direction.sqrMagnitude <= 0.001f)
-            return;
-
-        // 氷柱に向かって進んでいる場合だけ反射
-        if (Vector2.Dot(direction, normal) < 0f)
         {
-            direction = Vector2.Reflect(direction, normal);
+            return;
         }
 
-        rb.linearVelocity = direction * currentSpeed;
+        if (Vector2.Dot(direction, normal) < 0f)
+        {
+            direction =
+                Vector2.Reflect(direction, normal);
+        }
+
+        rb.linearVelocity =
+            direction * currentSpeed;
     }
 
+    // ========================================
+    // 外部からの速度操作
+    // ========================================
 
     public Vector2 velocity
     {
@@ -318,9 +423,9 @@ public class Ball : MonoBehaviour
         }
     }
 
-    // ==================================================
+    // ========================================
     // パワーアップ
-    // ==================================================
+    // ========================================
 
     public void GivePowerUp(float multiplier)
     {
@@ -328,9 +433,9 @@ public class Ball : MonoBehaviour
         powerMultiplier = multiplier;
     }
 
-    // ==================================================
+    // ========================================
     // 遅延リスタート
-    // ==================================================
+    // ========================================
 
     public void ResetAndStartWithDelay(float delay)
     {
@@ -348,42 +453,37 @@ public class Ball : MonoBehaviour
         AddStartingForce();
     }
 
-    // ==================================================
+    // ========================================
     // キャラクター倍率
-    // ==================================================
+    // ========================================
 
     public void ApplyCharacterSpeedMultiplier(
         float multiplier,
-        bool allowBelowBaseSpeed
-    )
+        bool allowBelowBaseSpeed)
     {
-        multiplier =
-            Mathf.Max(
-                0.01f,
-                multiplier
-            );
+        multiplier = Mathf.Max(
+            0.01f,
+            multiplier
+        );
 
         float targetSpeed =
-            currentSpeed *
-            multiplier;
+            currentSpeed * multiplier;
 
         if (allowBelowBaseSpeed)
         {
-            currentSpeed =
-                Mathf.Clamp(
-                    targetSpeed,
-                    2f,
-                    maxSpeed
-                );
+            currentSpeed = Mathf.Clamp(
+                targetSpeed,
+                2f,
+                maxSpeed
+            );
         }
         else
         {
-            currentSpeed =
-                Mathf.Clamp(
-                    targetSpeed,
-                    baseSpeed,
-                    maxSpeed
-                );
+            currentSpeed = Mathf.Clamp(
+                targetSpeed,
+                baseSpeed,
+                maxSpeed
+            );
         }
 
         if (rb.linearVelocity.sqrMagnitude > 0f)
@@ -395,6 +495,7 @@ public class Ball : MonoBehaviour
     }
 
 #if UNITY_EDITOR
+
     private void OnDrawGizmosSelected()
     {
         Gizmos.DrawWireSphere(
@@ -402,5 +503,6 @@ public class Ball : MonoBehaviour
             smashBreakRadius
         );
     }
+
 #endif
 }

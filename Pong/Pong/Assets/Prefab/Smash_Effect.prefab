@@ -1,4 +1,4 @@
-%YAML 1.1
+﻿%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!1 &239546439479849484
 GameObject:
@@ -42,7 +42,7 @@ ParticleSystem:
   m_GameObject: {fileID: 239546439479849484}
   serializedVersion: 8
   lengthInSec: 1
-  simulationSpeed: 1
+  simulationSpeed: 1.25
   stopAction: 0
   cullingMode: 0
   ringBufferMode: 0
@@ -4858,7 +4858,7 @@ ParticleSystemRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 140
   m_RenderMode: 0
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -4933,7 +4933,7 @@ ParticleSystem:
   m_GameObject: {fileID: 3996847479361994248}
   serializedVersion: 8
   lengthInSec: 1
-  simulationSpeed: 1
+  simulationSpeed: 1.25
   stopAction: 0
   cullingMode: 0
   ringBufferMode: 0
@@ -9749,7 +9749,7 @@ ParticleSystemRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 140
   m_RenderMode: 0
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -9824,7 +9824,7 @@ ParticleSystem:
   m_GameObject: {fileID: 4478492258331134563}
   serializedVersion: 8
   lengthInSec: 1
-  simulationSpeed: 1
+  simulationSpeed: 1.25
   stopAction: 0
   cullingMode: 0
   ringBufferMode: 0
@@ -14649,7 +14649,7 @@ ParticleSystemRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 140
   m_RenderMode: 0
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -14724,7 +14724,7 @@ ParticleSystem:
   m_GameObject: {fileID: 5334564079210315204}
   serializedVersion: 8
   lengthInSec: 1
-  simulationSpeed: 1
+  simulationSpeed: 1.25
   stopAction: 0
   cullingMode: 0
   ringBufferMode: 0
@@ -19540,7 +19540,7 @@ ParticleSystemRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 140
   m_RenderMode: 0
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -19624,7 +19624,7 @@ ParticleSystem:
   m_GameObject: {fileID: 6267290155841080425}
   serializedVersion: 8
   lengthInSec: 1
-  simulationSpeed: 1
+  simulationSpeed: 1.25
   stopAction: 0
   cullingMode: 0
   ringBufferMode: 0
@@ -24440,7 +24440,7 @@ ParticleSystemRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 140
   m_RenderMode: 0
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -24515,7 +24515,7 @@ ParticleSystem:
   m_GameObject: {fileID: 6676821950290215302}
   serializedVersion: 8
   lengthInSec: 1
-  simulationSpeed: 1
+  simulationSpeed: 1.25
   stopAction: 0
   cullingMode: 0
   ringBufferMode: 0
@@ -29340,7 +29340,7 @@ ParticleSystemRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 140
   m_RenderMode: 0
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -29415,7 +29415,7 @@ ParticleSystem:
   m_GameObject: {fileID: 7273133584945571088}
   serializedVersion: 8
   lengthInSec: 1
-  simulationSpeed: 1
+  simulationSpeed: 1.25
   stopAction: 0
   cullingMode: 0
   ringBufferMode: 0
@@ -34231,7 +34231,7 @@ ParticleSystemRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 140
   m_RenderMode: 0
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -34306,7 +34306,7 @@ ParticleSystem:
   m_GameObject: {fileID: 7667293884226310997}
   serializedVersion: 8
   lengthInSec: 1
-  simulationSpeed: 1
+  simulationSpeed: 1.25
   stopAction: 0
   cullingMode: 0
   ringBufferMode: 0
@@ -39122,7 +39122,7 @@ ParticleSystemRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 140
   m_RenderMode: 1
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -39197,7 +39197,7 @@ ParticleSystem:
   m_GameObject: {fileID: 8804405528634170055}
   serializedVersion: 8
   lengthInSec: 1
-  simulationSpeed: 1
+  simulationSpeed: 1.25
   stopAction: 0
   cullingMode: 0
   ringBufferMode: 0
@@ -44013,7 +44013,7 @@ ParticleSystemRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 140
   m_RenderMode: 0
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -44088,7 +44088,7 @@ ParticleSystem:
   m_GameObject: {fileID: 9212947251050209588}
   serializedVersion: 8
   lengthInSec: 1
-  simulationSpeed: 1
+  simulationSpeed: 1.25
   stopAction: 0
   cullingMode: 0
   ringBufferMode: 0
@@ -48913,7 +48913,7 @@ ParticleSystemRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 140
   m_RenderMode: 1
   m_MeshDistribution: 0
   m_SortMode: 0

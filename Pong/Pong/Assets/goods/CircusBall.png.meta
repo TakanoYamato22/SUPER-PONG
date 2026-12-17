@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      CircusBall_0: 3655440509197734145
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

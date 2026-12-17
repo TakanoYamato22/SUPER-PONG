@@ -4,17 +4,21 @@ using UnityEngine;
 public class BossController : MonoBehaviour
 {
     [Header("第1形態データ")]
-    [Tooltip("通常形態で使用するBossData")]
     public BossData data;
 
     [Header("第2形態設定")]
-    [Tooltip("第2形態で使用するBossData。形態変化しないBossは空欄")]
     [SerializeField]
     private BossData secondPhaseData;
 
-    [Tooltip("形態変化演出。形態変化しないBossは空欄")]
     [SerializeField]
     private BossPhaseChangerBase phaseChanger;
+
+    [Header("第3形態設定")]
+    [SerializeField]
+    private BossData thirdPhaseData;
+
+    [SerializeField]
+    private BossPhaseChangerBase thirdPhaseChanger;
 
     [Header("Sprite HPバー")]
     [SerializeField]
@@ -53,32 +57,41 @@ public class BossController : MonoBehaviour
 
     private bool battleStarted;
     private bool isDead;
-    private bool secondPhaseStarted;
     private bool phaseChanging;
     private MatchEndController matchEndController;
+
+    // 現在の形態
+    private int currentPhase = 1;
 
     private Vector3 hpFillStartScale;
     private Vector3 hpFillStartPosition;
 
-    public float CurrentHP =>
-        hp;
+    // ========================================
+    // 状態取得
+    // ========================================
+
+    public float CurrentHP => hp;
 
     public float MaxHP =>
         currentData != null
             ? currentData.maxHP
             : 0f;
 
-    public bool BattleStarted =>
-        battleStarted;
+    public bool BattleStarted => battleStarted;
 
-    public bool IsDead =>
-        isDead;
+    public bool IsDead => isDead;
 
-    public bool IsSecondPhase =>
-        secondPhaseStarted;
+    public bool IsPhaseChanging => phaseChanging;
 
-    public bool IsPhaseChanging =>
-        phaseChanging;
+    public int CurrentPhase => currentPhase;
+
+    public bool IsSecondPhase => currentPhase == 2;
+
+    public bool IsThirdPhase => currentPhase == 3;
+
+    // ========================================
+    // 初期化
+    // ========================================
 
     protected virtual void Start()
     {
@@ -98,11 +111,6 @@ public class BossController : MonoBehaviour
             return;
         }
 
-        /*
-         * HPバーの初期状態を先に保存する。
-         * ApplyBossDataより前でも問題ないが、
-         * UpdateHpBarより前に必ず実行する。
-         */
         if (hpFill != null)
         {
             hpFillStartScale =
@@ -112,12 +120,10 @@ public class BossController : MonoBehaviour
                 hpFill.localPosition;
         }
 
+        currentPhase = 1;
         currentData = data;
 
-        ApplyBossData(
-            currentData,
-            true
-        );
+        ApplyBossData(currentData, true);
 
         FindPhaseChanger();
 
@@ -127,12 +133,14 @@ public class BossController : MonoBehaviour
         if (damageManager != null)
         {
             StartCoroutine(
-                damageManager.StartInvincible(
-                    0f
-                )
+                damageManager.StartInvincible(0f)
             );
         }
     }
+
+    // ========================================
+    // 更新
+    // ========================================
 
     protected virtual void Update()
     {
@@ -146,20 +154,15 @@ public class BossController : MonoBehaviour
         Move();
     }
 
-    /// <summary>
-    /// 各Boss固有の移動。
-    /// 必要なBossController派生クラスで上書きする。
-    /// </summary>
     protected virtual void Move()
     {
     }
 
-    /// <summary>
-    /// 戦闘の開始・停止を設定する。
-    /// </summary>
-    public void SetBattleStarted(
-        bool started
-    )
+    // ========================================
+    // 戦闘開始・停止
+    // ========================================
+
+    public void SetBattleStarted(bool started)
     {
         if (isDead)
         {
@@ -179,19 +182,14 @@ public class BossController : MonoBehaviour
         );
     }
 
-    /// <summary>
-    /// Bossへダメージを与える。
-    /// </summary>
-    public virtual void TakeDamage(
-        float damage
-    )
-    {
-        if (!battleStarted)
-        {
-            return;
-        }
+    // ========================================
+    // ダメージ処理
+    // ========================================
 
-        if (isDead ||
+    public virtual void TakeDamage(float damage)
+    {
+        if (!battleStarted ||
+            isDead ||
             phaseChanging)
         {
             return;
@@ -222,94 +220,104 @@ public class BossController : MonoBehaviour
 
         if (damageManager != null)
         {
-            damageManager.PlayHitEffect(
-                this
-            );
+            damageManager.PlayHitEffect(this);
         }
     }
 
-    /// <summary>
-    /// HPが0になったときの処理。
-    /// 第1形態なら形態変化、第2形態なら死亡。
-    /// </summary>
+    // ========================================
+    // HPが0になったとき
+    // ========================================
+
     private void HandleHpZero()
     {
-        if (CanStartSecondPhase())
+        if (isDead || phaseChanging)
         {
-            StartSecondPhase();
             return;
         }
 
+        // 第1形態 → 第2形態
+        if (currentPhase == 1 &&
+            secondPhaseData != null &&
+            phaseChanger != null)
+        {
+            StartPhase(
+                2,
+                secondPhaseData,
+                phaseChanger
+            );
+
+            return;
+        }
+
+        // 第2形態 → 第3形態
+        if (currentPhase == 2 &&
+            thirdPhaseData != null &&
+            thirdPhaseChanger != null)
+        {
+            StartPhase(
+                3,
+                thirdPhaseData,
+                thirdPhaseChanger
+            );
+
+            return;
+        }
+
+        // 次の形態が存在しない場合は撃破
         Die();
     }
 
-    private bool CanStartSecondPhase()
+    // ========================================
+    // 形態変化開始
+    // ========================================
+
+    private void StartPhase(
+        int nextPhase,
+        BossData nextData,
+        BossPhaseChangerBase changer)
     {
-        if (secondPhaseStarted)
+        if (isDead || phaseChanging)
         {
-            return false;
+            return;
         }
 
-        if (phaseChanging)
-        {
-            return false;
-        }
-
-        if (secondPhaseData == null)
-        {
-            return false;
-        }
-
-        if (phaseChanger == null)
-        {
-            return false;
-        }
-
-        return true;
-    }
-
-    private void StartSecondPhase()
-    {
-
-        secondPhaseStarted = true;
         phaseChanging = true;
-
-        Debug.Log(
-    $"形態変化開始：Boss={name}、" +
-    $"ID={GetInstanceID()}、" +
-    $"第2形態={IsSecondPhase}",
-    this
-);
-
         battleStarted = false;
 
-        phaseChanger.StartPhaseChange(
-            CompleteSecondPhase
+        currentPhase = nextPhase;
+
+        Debug.Log(
+            $"第{nextPhase}形態への変化開始",
+            this
+        );
+
+        changer.StartPhaseChange(
+            () => CompletePhase(nextData)
         );
     }
 
-    private void CompleteSecondPhase()
+    // ========================================
+    // 形態変化完了
+    // ========================================
+
+    private void CompletePhase(BossData nextData)
     {
         if (isDead)
         {
             return;
         }
 
-        if (secondPhaseData == null)
+        if (nextData == null)
         {
-
             phaseChanging = false;
             Die();
             return;
         }
 
-        currentData =
-            secondPhaseData;
+        currentData = nextData;
 
-        ApplyBossData(
-            currentData,
-            true
-        );
+        // 新しい形態のHP・ステータスを適用
+        ApplyBossData(currentData, true);
 
         UpdateHpBar();
         NotifyHpChanged();
@@ -317,25 +325,28 @@ public class BossController : MonoBehaviour
         phaseChanging = false;
         battleStarted = true;
 
+        // 形態変化直後の無敵時間
         if (damageManager != null)
         {
             StartCoroutine(
-                damageManager.StartInvincible(
-                    1f
-                )
+                damageManager.StartInvincible(1f)
             );
         }
 
         Debug.Log(
-            $"第2形態開始：HP {hp} / {MaxHP}",
+            $"第{currentPhase}形態開始：" +
+            $"HP {hp} / {MaxHP}",
             this
         );
     }
 
+    // ========================================
+    // BossData適用
+    // ========================================
+
     private void ApplyBossData(
         BossData bossData,
-        bool recoverHp
-    )
+        bool recoverHp)
     {
         if (bossData == null)
         {
@@ -350,15 +361,14 @@ public class BossController : MonoBehaviour
             );
         }
 
-        moveSpeed =
-            bossData.moveSpeed;
-
-        moveRangeX =
-            bossData.moveRangeX;
-
-        moveRangeY =
-            bossData.moveRangeY;
+        moveSpeed = bossData.moveSpeed;
+        moveRangeX = bossData.moveRangeX;
+        moveRangeY = bossData.moveRangeY;
     }
+
+    // ========================================
+    // HPバー更新
+    // ========================================
 
     private void UpdateHpBar()
     {
@@ -373,15 +383,13 @@ public class BossController : MonoBehaviour
             return;
         }
 
-        float hpPercent =
-            Mathf.Clamp01(
-                hp / currentData.maxHP
-            );
+        float hpPercent = Mathf.Clamp01(
+            hp / currentData.maxHP
+        );
 
         hpFill.localScale =
             new Vector3(
-                hpFillStartScale.x *
-                hpPercent,
+                hpFillStartScale.x * hpPercent,
                 hpFillStartScale.y,
                 hpFillStartScale.z
             );
@@ -390,24 +398,20 @@ public class BossController : MonoBehaviour
             new Vector3(
                 hpFillStartPosition.x -
                 hpFillStartScale.x *
-                (1f - hpPercent) *
-                0.5f,
+                (1f - hpPercent) * 0.5f,
                 hpFillStartPosition.y,
                 hpFillStartPosition.z
             );
     }
 
-    /// <summary>
-    /// BossギミックへHP変化を通知する。
-    /// </summary>
+    // ========================================
+    // ギミックへのHP通知
+    // ========================================
+
     private void NotifyHpChanged()
     {
-        if (gimmickRunner == null)
-        {
-            return;
-        }
-
-        if (currentData == null)
+        if (gimmickRunner == null ||
+            currentData == null)
         {
             return;
         }
@@ -418,27 +422,23 @@ public class BossController : MonoBehaviour
         );
     }
 
-    /// <summary>
-    /// 同じGameObjectまたは子・親から
-    /// 形態変化スクリプトを探す。
-    /// </summary>
+    // ========================================
+    // 形態変化スクリプト検索
+    // ========================================
+
     private void FindPhaseChanger()
     {
-        if (phaseChanger != null)
+        if (phaseChanger == null)
         {
-            return;
+            phaseChanger =
+                GetComponent<BossPhaseChangerBase>();
         }
-
-        phaseChanger =
-            GetComponent<BossPhaseChangerBase>();
 
         if (phaseChanger == null)
         {
             phaseChanger =
                 GetComponentInChildren
-                    <BossPhaseChangerBase>(
-                        true
-                    );
+                    <BossPhaseChangerBase>(true);
         }
 
         if (phaseChanger == null)
@@ -448,20 +448,28 @@ public class BossController : MonoBehaviour
                     <BossPhaseChangerBase>();
         }
 
-        /*
-         * 形態変化しないBossならnullで正常。
-         * secondPhaseDataだけ設定されている場合は警告。
-         */
         if (secondPhaseData != null &&
             phaseChanger == null)
         {
             Debug.LogWarning(
-                "第2形態のBossDataは設定されていますが、" +
-                "BossPhaseChangerBaseが見つかりません。",
+                "第2形態のPhaseChangerが未設定です。",
+                this
+            );
+        }
+
+        if (thirdPhaseData != null &&
+            thirdPhaseChanger == null)
+        {
+            Debug.LogWarning(
+                "第3形態のPhaseChangerが未設定です。",
                 this
             );
         }
     }
+
+    // ========================================
+    // 撃破処理
+    // ========================================
 
     internal void SetMatchEndController(MatchEndController controller)
     {
@@ -485,9 +493,7 @@ public class BossController : MonoBehaviour
             return;
         }
 
-        StartCoroutine(
-            DieCoroutine()
-        );
+        StartCoroutine(DieCoroutine());
     }
 
     private IEnumerator DieCoroutine()
@@ -511,6 +517,10 @@ public class BossController : MonoBehaviour
         gameObject.SetActive(false);
     }
 
+    // ========================================
+    // HP直接設定
+    // ========================================
+
     protected void SetBossHP(float newHP)
     {
         if (isDead || currentData == null)
@@ -527,7 +537,9 @@ public class BossController : MonoBehaviour
         UpdateHpBar();
         NotifyHpChanged();
 
-        if (hp <= 0f && battleStarted && !phaseChanging)
+        if (hp <= 0f &&
+            battleStarted &&
+            !phaseChanging)
         {
             HandleHpZero();
         }

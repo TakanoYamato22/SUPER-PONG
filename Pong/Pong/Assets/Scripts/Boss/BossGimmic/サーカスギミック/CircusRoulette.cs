@@ -1,4 +1,3 @@
-
 using System;
 using System.Collections;
 using UnityEngine;
@@ -11,7 +10,7 @@ public class CircusRoulette : MonoBehaviour
 
     public enum RouletteResult
     {
-        Jackpot,
+        Burn,
         Heal,
         Miss,
         FakeBall,
@@ -40,7 +39,7 @@ public class CircusRoulette : MonoBehaviour
     private int fullRotations = 5;
 
     [Header("“–‘IŠm—¦")]
-    [Tooltip("Jackpot, Heal, Miss, FakeBall, Reverse, Shrink, SmashLock, BigWin‚Ì‡")]
+    [Tooltip("Burn, Heal, Miss, FakeBall, Reverse, Shrink, SmashLock, BigWin‚Ì‡")]
     [SerializeField]
     private float[] weights =
     {
@@ -68,7 +67,7 @@ public class CircusRoulette : MonoBehaviour
     // ========================================
 
     // 12•ûŒü‚Ì‹«ŠE‚©‚çŒv‰ñ‚è
-    // 0 Jackpot
+    // 0 Burn
     // 1 Heal
     // 2 Shrink
     // 3 FakeBall
@@ -79,7 +78,7 @@ public class CircusRoulette : MonoBehaviour
 
     private readonly RouletteResult[] wheelOrder =
     {
-        RouletteResult.Jackpot,
+        RouletteResult.Burn,
         RouletteResult.Heal,
         RouletteResult.Shrink,
         RouletteResult.FakeBall,

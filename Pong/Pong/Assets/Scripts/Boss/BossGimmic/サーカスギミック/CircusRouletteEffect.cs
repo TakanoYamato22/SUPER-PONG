@@ -39,6 +39,11 @@ public class CircusRouletteEffect : MonoBehaviour
     [SerializeField]
     private CircusFakeBallSpawner fakeBallSpawner;
 
+    // ★追加：やけど
+    [Header("やけど")]
+    [SerializeField]
+    private BallBurn ballBurn;
+
     // ========================================
     // 効果設定
     // ========================================
@@ -92,8 +97,9 @@ public class CircusRouletteEffect : MonoBehaviour
     {
         switch (result)
         {
-            case CircusRoulette.RouletteResult.Jackpot:
-                ActivateJackpot();
+            // ★変更：やけど
+            case CircusRoulette.RouletteResult.Burn:
+                ActivateBurn();
                 break;
 
             case CircusRoulette.RouletteResult.Heal:
@@ -134,7 +140,40 @@ public class CircusRouletteEffect : MonoBehaviour
     }
 
     // ========================================
-    // ジャックポット
+    // ★追加：やけど
+    // ========================================
+
+    private void ActivateBurn()
+    {
+        if (ballBurn == null)
+        {
+            Debug.LogWarning(
+                "【Circus】BallBurnが未設定です！",
+                this
+            );
+
+            return;
+        }
+
+        // 既存のやけど処理を呼び出す
+        ballBurn.ApplyBurn();
+
+        if (ballBurn.IsBurning)
+        {
+            Debug.Log(
+                "【Circus】Ballがやけど状態！"
+            );
+        }
+        else
+        {
+            Debug.Log(
+                "【Circus】やけど無効！"
+            );
+        }
+    }
+
+    // ========================================
+    // ジャックポット（BigWin専用）
     // ========================================
 
     private void ActivateJackpot()

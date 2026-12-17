@@ -1,5 +1,4 @@
-﻿
-using UnityEngine;
+﻿using UnityEngine;
 
 public class ComputerPaddle : Paddle
 {
@@ -49,6 +48,7 @@ public class ComputerPaddle : Paddle
     {
         if (Random.value < mistakeChance)
         {
+            StopPaddleMovement();
             return;
         }
 
@@ -61,25 +61,19 @@ public class ComputerPaddle : Paddle
         );
 
         float targetY = hasTarget
-            ? PredictBallY(targetPosition, targetVelocity)
+            ? PredictBallY(
+                targetPosition,
+                targetVelocity
+            )
             : 0f;
 
         float newY = Mathf.MoveTowards(
-            transform.position.y,
+            paddleRb.position.y,
             targetY,
             speed * Time.fixedDeltaTime
         );
 
-        newY = Mathf.Clamp(
-            newY,
-            -limitY,
-            limitY
-        );
-
-        transform.position = new Vector2(
-            transform.position.x,
-            newY
-        );
+        MovePaddle(newY, limitY);
     }
 
     // ========================================
@@ -193,14 +187,14 @@ public class ComputerPaddle : Paddle
         ref float bestDistance,
         ref bool found)
     {
-        // CPU側（右方向）へ飛ぶBallだけ対象
+        // CPU側へ飛ぶBallだけ対象
         if (velocity.x <= 0f)
         {
             return;
         }
 
         float distance = Mathf.Abs(
-            transform.position.x - position.x
+            paddleRb.position.x - position.x
         );
 
         if (distance >= bestDistance)
@@ -228,7 +222,7 @@ public class ComputerPaddle : Paddle
             Mathf.Abs(velocity.x) > 0.001f)
         {
             float timeToReach =
-                (transform.position.x - position.x) /
+                (paddleRb.position.x - position.x) /
                 velocity.x;
 
             float futureY =
@@ -243,7 +237,7 @@ public class ComputerPaddle : Paddle
         }
 
         return Mathf.Lerp(
-            transform.position.y,
+            paddleRb.position.y,
             predictedY,
             reactionSpeed
         );

@@ -11,10 +11,10 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3410b2842d584278a232d4bff7bfedd1, type: 3}
   m_Name: Forest
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   displayName: Forest
   sceneAsset: {fileID: 102900000, guid: 9f648ae07eb9def4e95ec2d0c5e5be13, type: 3}
   scenePath: Assets/Scenes/Forest.unity
   gameMode: 1
   stageImage: {fileID: 0}
-  isPublished: 0
+  isPublished: 1

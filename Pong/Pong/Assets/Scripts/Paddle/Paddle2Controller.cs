@@ -16,9 +16,12 @@ public class Player2Paddle : Paddle
 
     private float moveInput;
 
+    // ========================================
+    // 入力処理
+    // ========================================
+
     private void Update()
     {
-        // スマッシュ中は入力を停止
         if (smashController != null &&
             smashController.IsCharging)
         {
@@ -40,45 +43,28 @@ public class Player2Paddle : Paddle
         }
     }
 
+    // ========================================
+    // 移動処理
+    // ========================================
+
     private void FixedUpdate()
     {
-        // スマッシュ中は慣性も止める
         if (smashController != null &&
             smashController.IsCharging)
         {
-            StopInertia();
+            StopPaddleMovement();
             return;
         }
 
-        float velocity =
-            CalculateMoveVelocity(
-                moveInput,
-                Time.fixedDeltaTime
-            );
+        float velocity = CalculateMoveVelocity(
+            moveInput,
+            Time.fixedDeltaTime
+        );
 
         float newY =
-            transform.position.y +
-            velocity *
-            Time.fixedDeltaTime;
+            paddleRb.position.y +
+            velocity * Time.fixedDeltaTime;
 
-        newY =
-            Mathf.Clamp(
-                newY,
-                -limitY,
-                limitY
-            );
-
-        transform.position =
-            new Vector2(
-                transform.position.x,
-                newY
-            );
-
-        // 壁に到達したら慣性を止める
-        if (newY <= -limitY ||
-            newY >= limitY)
-        {
-            StopInertia();
-        }
+        MovePaddle(newY, limitY);
     }
 }

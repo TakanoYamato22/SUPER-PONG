@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Piero
   m_EditorClassIdentifier: 
   bossName: piero
-  maxHP: 100
+  maxHP: 10
   moveSpeed: 3
   moveRangeX: 7
   moveRangeY: 4

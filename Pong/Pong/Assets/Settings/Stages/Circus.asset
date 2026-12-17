@@ -11,10 +11,10 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3410b2842d584278a232d4bff7bfedd1, type: 3}
   m_Name: Circus
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   displayName: Circus
   sceneAsset: {fileID: 102900000, guid: d3e43470566a0c34482fb4a2292f48b4, type: 3}
   scenePath: Assets/Scenes/Circus.unity
   gameMode: 1
   stageImage: {fileID: 0}
-  isPublished: 0
+  isPublished: 1
